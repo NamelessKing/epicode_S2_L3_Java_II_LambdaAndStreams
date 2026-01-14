@@ -7,6 +7,7 @@ import org.example.model.Product;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public class Exercises {
 
@@ -79,8 +80,27 @@ public class Exercises {
      * - con data dell'ordine compresa tra 01-Feb-2021 e 01-Apr-2021
      */
     public static List<Product> exercise4(List<Order> orders) {
-        // TODO: Implementare la soluzione
-        return null;
+        if (orders == null) return List.of();
+
+        LocalDate start = LocalDate.of(2021, 2, 1);
+        LocalDate end = LocalDate.of(2021, 4, 1);
+
+        return orders.stream()
+                .filter(Objects::nonNull)
+                .filter(order -> {
+                    Customer c = order.getCustomer();
+                    return c != null && Integer.valueOf(2).equals(c.getTier());
+                })
+                .filter(order -> {
+                    LocalDate d = order.getOrderDate();
+                    return d != null && !d.isBefore(start) && !d.isAfter(end); // inclusivo
+                })
+                .flatMap(order -> {
+                    List<Product> ps = order.getProducts();
+                    return ps == null ? Stream.empty() : ps.stream();
+                })
+                .filter(Objects::nonNull)
+                .toList();
     }
 }
 
